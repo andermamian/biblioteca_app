@@ -6,6 +6,8 @@ import '../data/datos_ejemplo.dart';
 import '../models/estudiante.dart';
 import '../models/libro.dart';
 import '../models/prestamo.dart';
+import '../persistencia/repositorio.dart';
+import '../servicios/servicios.dart';
 
 /// Estado de la aplicación: guarda las listas y las reglas para cambiarlas.
 ///
@@ -14,13 +16,81 @@ import '../models/prestamo.dart';
 /// Así los datos están en un solo lugar y las pantallas no se pasan datos
 /// entre sí.
 class AppState extends ChangeNotifier {
-  final List<Libro> _libros = DatosEjemplo.libros();
-  final List<Estudiante> _estudiantes = DatosEjemplo.estudiantes();
-  late final List<Prestamo> _prestamos =
-      DatosEjemplo.prestamos(_libros, _estudiantes);
+  final List<Libro> _libros = [];
+  final List<Estudiante> _estudiantes = [];
+  final List<Prestamo> _prestamos = [];
 
-  AppState() {
-    _sincronizarInventario();
+  /// Base de datos. Si es null la app trabaja solo en memoria con los datos
+  /// de ejemplo (así se usaba en la Fase 3 y en varias pruebas).
+  final Repositorio? _repositorio;
+
+  /// Servicios del dispositivo: cámara/galería y GPS.
+  final Servicios servicios;
+
+  /// Mensaje del último error al guardar; la pantalla raíz lo muestra.
+  String? errorPersistencia;
+
+  /// Cola de escrituras: se ejecutan una tras otra, en el orden en que el
+  /// usuario hizo los cambios.
+  Future<void> _cola = Future.value();
+
+  AppState({Repositorio? repositorio, Servicios? servicios})
+      : _repositorio = repositorio,
+        servicios = servicios ?? Servicios.reales() {
+    if (repositorio == null) {
+      _libros.addAll(DatosEjemplo.libros());
+      _estudiantes.addAll(DatosEjemplo.estudiantes());
+      _prestamos.addAll(DatosEjemplo.prestamos(_libros, _estudiantes));
+      _sincronizarInventario();
+    }
+  }
+
+  /// Carga los datos desde SQLite. Se llama una vez al abrir la app.
+  Future<void> iniciar() async {
+    final repo = _repositorio;
+    if (repo == null) return;
+    try {
+      final datos = await repo.cargar();
+      _libros
+        ..clear()
+        ..addAll(datos.libros);
+      _estudiantes
+        ..clear()
+        ..addAll(datos.estudiantes);
+      _prestamos
+        ..clear()
+        ..addAll(datos.prestamos);
+      _sincronizarInventario();
+    } on ErrorPersistencia catch (e) {
+      errorPersistencia = e.mensaje;
+    } catch (_) {
+      errorPersistencia = 'No se pudieron leer los datos guardados';
+    }
+    notifyListeners();
+  }
+
+  /// Termina cuando todas las escrituras pendientes ya se hicieron.
+  Future<void> esperarGuardado() => _cola;
+
+  /// Quita el mensaje de error (después de mostrarlo).
+  void limpiarError() => errorPersistencia = null;
+
+  /// Pone una escritura en la cola. Si falla, no rompe la app: guarda el
+  /// mensaje en [errorPersistencia] y avisa a las pantallas.
+  void _guardar(Future<void> Function(Repositorio repo) escribir) {
+    final repo = _repositorio;
+    if (repo == null) return;
+    _cola = _cola.then((_) async {
+      try {
+        await escribir(repo);
+      } on ErrorPersistencia catch (e) {
+        errorPersistencia = e.mensaje;
+        notifyListeners();
+      } catch (_) {
+        errorPersistencia = 'No se pudo guardar en la base de datos';
+        notifyListeners();
+      }
+    });
   }
 
   // Las pantallas solo pueden leer las listas; para cambiarlas usan los
@@ -58,11 +128,18 @@ class AppState extends ChangeNotifier {
 
   void agregarLibro(Libro libro) {
     _libros.add(libro);
+    _guardar((repo) => repo.insertarLibro(libro));
     notifyListeners();
   }
 
   void actualizarLibro(Libro original, Libro nuevo) {
+    final codigoAnterior = original.codigo;
+    final portadaAnterior = original.portada;
     original.actualizarDesde(nuevo);
+    if (portadaAnterior != null && portadaAnterior != original.portada) {
+      servicios.imagen.borrar(portadaAnterior); // la portada vieja ya no sirve
+    }
+    _guardar((repo) => repo.actualizarLibro(codigoAnterior, original));
     notifyListeners();
   }
 
@@ -72,11 +149,16 @@ class AppState extends ChangeNotifier {
           ? 'No se puede eliminar: tiene préstamos sin devolver'
           : null;
 
-  /// Elimina el libro. Devuelve el mensaje de error si no se pudo.
+  /// Elimina el libro (y su historial de préstamos ya devueltos, igual que
+  /// el ON DELETE CASCADE de la base de datos). Devuelve el mensaje de error
+  /// si no se pudo.
   String? eliminarLibro(Libro libro) {
     final motivo = motivoNoEliminarLibro(libro);
     if (motivo != null) return motivo;
     _libros.remove(libro);
+    _prestamos.removeWhere((p) => p.libro == libro);
+    servicios.imagen.borrar(libro.portada);
+    _guardar((repo) => repo.eliminarLibro(libro.codigo));
     notifyListeners();
     return null;
   }
@@ -89,13 +171,16 @@ class AppState extends ChangeNotifier {
 
   void agregarEstudiante(Estudiante estudiante) {
     _estudiantes.add(estudiante);
+    _guardar((repo) => repo.insertarEstudiante(estudiante));
     notifyListeners();
   }
 
   void actualizarEstudiante(Estudiante original, Estudiante nuevo) {
+    final codigoAnterior = original.codigo;
     original.codigo = nuevo.codigo;
     original.nombre = nuevo.nombre;
     original.correo = nuevo.correo;
+    _guardar((repo) => repo.actualizarEstudiante(codigoAnterior, original));
     notifyListeners();
   }
 
@@ -110,6 +195,7 @@ class AppState extends ChangeNotifier {
     final motivo = motivoNoEliminarEstudiante(estudiante);
     if (motivo != null) return motivo;
     _estudiantes.remove(estudiante);
+    _guardar((repo) => repo.eliminarEstudiante(estudiante.codigo));
     notifyListeners();
     return null;
   }
@@ -119,21 +205,28 @@ class AppState extends ChangeNotifier {
   void registrarPrestamo(
     Libro libro,
     Estudiante estudiante,
-    DateTime fechaMaxima,
-  ) {
-    _prestamos.add(Prestamo(
+    DateTime fechaMaxima, {
+    double? latitud,
+    double? longitud,
+  }) {
+    final prestamo = Prestamo(
       libro: libro,
       estudiante: estudiante,
       fechaPrestamo: DateTime.now(),
       fechaMaxima: fechaMaxima,
-    ));
+      latitud: latitud,
+      longitud: longitud,
+    );
+    _prestamos.add(prestamo);
     libro.ejemplaresDisponibles--; // sale un ejemplar
+    _guardar((repo) => repo.insertarPrestamo(prestamo));
     notifyListeners();
   }
 
   void devolver(Prestamo prestamo) {
     prestamo.fechaDevolucion = DateTime.now();
     prestamo.libro.ejemplaresDisponibles++; // el ejemplar vuelve
+    _guardar((repo) => repo.actualizarPrestamo(prestamo));
     notifyListeners();
   }
 

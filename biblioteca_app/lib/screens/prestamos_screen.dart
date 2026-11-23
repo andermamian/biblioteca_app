@@ -7,10 +7,11 @@ import '../state/app_state.dart';
 import '../theme/app_tema.dart';
 import '../utils/formato.dart';
 import '../widgets/barra_degradada.dart';
-import '../widgets/caja_icono.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/estado_chip.dart';
+import '../servicios/servicios.dart';
 import '../widgets/panel_datos.dart';
+import '../widgets/portada_libro.dart';
 import '../widgets/tarjeta.dart';
 
 /// Préstamos activos: registrar un préstamo nuevo (RF03) y registrar la
@@ -40,6 +41,8 @@ class _PrestamosScreenState extends State<PrestamosScreen> {
       prestamo.libro,
       prestamo.estudiante,
       prestamo.fechaMaxima,
+      latitud: prestamo.latitud,
+      longitud: prestamo.longitud,
     );
     _mensaje('Préstamo registrado');
   }
@@ -88,7 +91,7 @@ class _PrestamosScreenState extends State<PrestamosScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const CajaIcono(icono: Icons.menu_book),
+                          PortadaLibro(ruta: p.libro.portada),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -148,6 +151,13 @@ class _PrestamosScreenState extends State<PrestamosScreen> {
                           ),
                         ],
                       ),
+                      if (p.tieneUbicacion) ...[
+                        const SizedBox(height: 10),
+                        UbicacionPrestamo(
+                          latitud: p.latitud!,
+                          longitud: p.longitud!,
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -186,6 +196,28 @@ class _FormularioPrestamoState extends State<_FormularioPrestamo> {
   Estudiante? _estudiante;
   DateTime _fechaMaxima = DateTime.now().add(const Duration(days: 8));
 
+  // Ubicación GPS del préstamo (servicio del dispositivo, opcional).
+  Ubicacion? _ubicacion;
+  bool _buscandoUbicacion = false;
+  ErrorServicio? _errorUbicacion;
+
+  /// Pide el permiso (si hace falta) y lee la posición del GPS.
+  Future<void> _obtenerUbicacion() async {
+    final servicio = EstadoApp.leer(context).servicios.ubicacion;
+    setState(() {
+      _buscandoUbicacion = true;
+      _errorUbicacion = null;
+    });
+    try {
+      final u = await servicio.obtener();
+      if (!mounted) return;
+      _ubicacion = u;
+    } on ErrorServicio catch (e) {
+      _errorUbicacion = e;
+    }
+    if (mounted) setState(() => _buscandoUbicacion = false);
+  }
+
   /// Abre el calendario para elegir la fecha máxima de devolución.
   Future<void> _elegirFecha() async {
     final hoy = DateTime.now();
@@ -207,6 +239,8 @@ class _FormularioPrestamoState extends State<_FormularioPrestamo> {
         estudiante: _estudiante!,
         fechaPrestamo: DateTime.now(),
         fechaMaxima: _fechaMaxima,
+        latitud: _ubicacion?.latitud,
+        longitud: _ubicacion?.longitud,
       ),
     );
   }
@@ -280,6 +314,14 @@ class _FormularioPrestamoState extends State<_FormularioPrestamo> {
                   child: Text(formatoFecha(_fechaMaxima)),
                 ),
               ),
+              const SizedBox(height: 16),
+              _SelectorUbicacion(
+                ubicacion: _ubicacion,
+                buscando: _buscandoUbicacion,
+                error: _errorUbicacion,
+                alObtener: _obtenerUbicacion,
+                alQuitar: () => setState(() => _ubicacion = null),
+              ),
             ],
           ),
         ),
@@ -295,6 +337,93 @@ class _FormularioPrestamoState extends State<_FormularioPrestamo> {
           label: const Text('Registrar'),
         ),
       ],
+    );
+  }
+}
+
+/// Bloque del formulario para registrar dónde se hace el préstamo con el GPS.
+class _SelectorUbicacion extends StatelessWidget {
+  final Ubicacion? ubicacion;
+  final bool buscando;
+  final ErrorServicio? error;
+  final VoidCallback alObtener;
+  final VoidCallback alQuitar;
+
+  const _SelectorUbicacion({
+    required this.ubicacion,
+    required this.buscando,
+    required this.error,
+    required this.alObtener,
+    required this.alQuitar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final u = ubicacion;
+    final e = error;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColores.panel,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.place, color: AppColores.primario),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  u == null ? 'Ubicación (opcional)' : u.texto,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColores.texto,
+                  ),
+                ),
+              ),
+              if (buscando)
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: buscando ? null : alObtener,
+                icon: const Icon(Icons.my_location),
+                label: Text(u == null ? 'Obtener ubicación' : 'Actualizar'),
+              ),
+              if (u != null)
+                TextButton.icon(
+                  onPressed: buscando ? null : alQuitar,
+                  icon: const Icon(Icons.close),
+                  label: const Text('Quitar'),
+                ),
+            ],
+          ),
+          if (e != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              e.mensaje,
+              style: const TextStyle(color: AppColores.rojo, fontSize: 14),
+            ),
+            if (e.accion != AccionAjustes.ninguna)
+              TextButton(
+                onPressed: () =>
+                    EstadoApp.leer(context).servicios.abrirAjustes(e.accion),
+                child: const Text('Abrir ajustes'),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

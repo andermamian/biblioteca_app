@@ -5,10 +5,11 @@ import '../state/app_state.dart';
 import '../theme/app_tema.dart';
 import '../utils/validadores.dart';
 import '../widgets/barra_degradada.dart';
-import '../widgets/caja_icono.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/estado_chip.dart';
+import '../servicios/servicios.dart';
 import '../widgets/panel_datos.dart';
+import '../widgets/portada_libro.dart';
 import '../widgets/tarjeta.dart';
 
 /// Opciones del filtro de disponibilidad.
@@ -229,7 +230,7 @@ class _TarjetaLibro extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CajaIcono(icono: Icons.menu_book),
+              PortadaLibro(ruta: libro.portada),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -321,6 +322,11 @@ class _FormularioLibroState extends State<_FormularioLibro> {
   late final TextEditingController _categoria;
   late final TextEditingController _ejemplares;
 
+  // Portada elegida con la cámara o la galería (servicio del dispositivo).
+  String? _portada;
+  bool _cargandoImagen = false;
+  ErrorServicio? _errorImagen;
+
   bool get _esEdicion => widget.libro != null;
 
   @override
@@ -332,6 +338,7 @@ class _FormularioLibroState extends State<_FormularioLibro> {
     _autor = TextEditingController(text: l?.autor ?? '');
     _categoria = TextEditingController(text: l?.categoria ?? '');
     _ejemplares = TextEditingController(text: l == null ? '' : '${l.ejemplaresTotal}');
+    _portada = l?.portada;
   }
 
   @override
@@ -342,6 +349,36 @@ class _FormularioLibroState extends State<_FormularioLibro> {
     _categoria.dispose();
     _ejemplares.dispose();
     super.dispose();
+  }
+
+  /// Abre la cámara o la galería y guarda la ruta de la imagen elegida.
+  Future<void> _elegirImagen({required bool camara}) async {
+    final servicio = EstadoApp.leer(context).servicios.imagen;
+    setState(() {
+      _cargandoImagen = true;
+      _errorImagen = null;
+    });
+    try {
+      final ruta =
+          camara ? await servicio.tomarFoto() : await servicio.elegirDeGaleria();
+      if (!mounted) return;
+      if (ruta != null) {
+        // Si ya había una imagen nueva (no guardada aún), se descarta.
+        if (_portada != widget.libro?.portada) await servicio.borrar(_portada);
+        _portada = ruta;
+      }
+    } on ErrorServicio catch (e) {
+      _errorImagen = e;
+    }
+    if (mounted) setState(() => _cargandoImagen = false);
+  }
+
+  /// Cierra sin guardar; la imagen nueva que no se usó se borra.
+  void _cancelar() {
+    if (_portada != widget.libro?.portada) {
+      EstadoApp.leer(context).servicios.imagen.borrar(_portada);
+    }
+    Navigator.pop(context);
   }
 
   void _guardar() {
@@ -357,6 +394,7 @@ class _FormularioLibroState extends State<_FormularioLibro> {
         categoria:
             _categoria.text.trim().isEmpty ? 'General' : _categoria.text.trim(),
         ejemplaresTotal: int.parse(_ejemplares.text.trim()),
+        portada: _portada,
       ),
     );
   }
@@ -422,13 +460,24 @@ class _FormularioLibroState extends State<_FormularioLibro> {
                     decoracionCampo('Cantidad de ejemplares', Icons.article),
                 validator: (v) => Validadores.enteroMinimo(v, 1),
               ),
+              const SizedBox(height: 16),
+              _SelectorPortada(
+                ruta: _portada,
+                cargando: _cargandoImagen,
+                error: _errorImagen,
+                camaraDisponible:
+                    EstadoApp.leer(context).servicios.imagen.camaraDisponible,
+                alTomarFoto: () => _elegirImagen(camara: true),
+                alElegirGaleria: () => _elegirImagen(camara: false),
+                alQuitar: () => setState(() => _portada = null),
+              ),
             ],
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: _cancelar,
           child: const Text('Cancelar'),
         ),
         FilledButton.icon(
@@ -437,6 +486,104 @@ class _FormularioLibroState extends State<_FormularioLibro> {
           label: const Text('Guardar'),
         ),
       ],
+    );
+  }
+}
+
+/// Bloque del formulario para elegir la portada con la cámara o la galería.
+/// Muestra la vista previa, un indicador de carga y, si el servicio falla
+/// (permiso negado, por ejemplo), el mensaje con el acceso a los ajustes.
+class _SelectorPortada extends StatelessWidget {
+  final String? ruta;
+  final bool cargando;
+  final ErrorServicio? error;
+  final bool camaraDisponible;
+  final VoidCallback alTomarFoto;
+  final VoidCallback alElegirGaleria;
+  final VoidCallback alQuitar;
+
+  const _SelectorPortada({
+    required this.ruta,
+    required this.cargando,
+    required this.error,
+    required this.camaraDisponible,
+    required this.alTomarFoto,
+    required this.alElegirGaleria,
+    required this.alQuitar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final e = error;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColores.panel,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PortadaLibro(ruta: ruta, ancho: 56, alto: 76),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  ruta == null ? 'Portada (opcional)' : 'Portada seleccionada',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColores.texto,
+                  ),
+                ),
+              ),
+              if (cargando)
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              if (camaraDisponible)
+                OutlinedButton.icon(
+                  onPressed: cargando ? null : alTomarFoto,
+                  icon: const Icon(Icons.photo_camera),
+                  label: const Text('Cámara'),
+                ),
+              OutlinedButton.icon(
+                onPressed: cargando ? null : alElegirGaleria,
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Galería'),
+              ),
+              if (ruta != null)
+                TextButton.icon(
+                  onPressed: cargando ? null : alQuitar,
+                  icon: const Icon(Icons.close),
+                  label: const Text('Quitar'),
+                ),
+            ],
+          ),
+          if (e != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              e.mensaje,
+              style: const TextStyle(color: AppColores.rojo, fontSize: 14),
+            ),
+            if (e.accion != AccionAjustes.ninguna)
+              TextButton(
+                onPressed: () =>
+                    EstadoApp.leer(context).servicios.abrirAjustes(e.accion),
+                child: const Text('Abrir ajustes'),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

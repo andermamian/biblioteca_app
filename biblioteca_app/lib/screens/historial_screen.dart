@@ -10,6 +10,7 @@ import '../widgets/barra_degradada.dart';
 import '../widgets/caja_icono.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/estado_chip.dart';
+import '../widgets/portada_libro.dart';
 import '../widgets/tarjeta.dart';
 
 /// Historial de préstamos (RF05): se consulta por estudiante o por libro.
@@ -234,6 +235,10 @@ class _TarjetaHistorial extends StatelessWidget {
               ],
             ),
           ),
+          if (p.tieneUbicacion) ...[
+            const SizedBox(height: 10),
+            UbicacionPrestamo(latitud: p.latitud!, longitud: p.longitud!),
+          ],
         ],
       ),
     );

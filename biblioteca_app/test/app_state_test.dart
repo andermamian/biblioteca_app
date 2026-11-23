@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('arranca con datos de ejemplo e inventario coherente', () {
     final estado = AppState();
-    expect(estado.libros.length, 3);
-    expect(estado.estudiantes.length, 3);
+    expect(estado.libros.length, 8);
+    expect(estado.estudiantes.length, 6);
     // El Principito tiene 1 ejemplar y está prestado.
     final principito =
         estado.libros.firstWhere((l) => l.titulo == 'El Principito');
@@ -25,7 +25,7 @@ void main() {
       ejemplaresTotal: 2,
     ));
 
-    expect(estado.libros.length, 4);
+    expect(estado.libros.length, 9);
     expect(avisos, 1);
   });
 
@@ -62,5 +62,14 @@ void main() {
     );
 
     expect(libro.ejemplaresDisponibles, antes - 1);
+  });
+
+  test('los datos de ejemplo tienen vencidos, por vencer y devueltos', () {
+    final estado = AppState();
+    expect(estado.prestamos.where((p) => p.vencido).length, 2);
+    expect(estado.prestamos.where((p) => p.porVencer).length, 2);
+    expect(estado.prestamos.where((p) => !p.activo).length, 3);
+    expect(estado.alertas.length, 4);
+    expect(estado.prestamos.where((p) => p.tieneUbicacion), isNotEmpty);
   });
 }

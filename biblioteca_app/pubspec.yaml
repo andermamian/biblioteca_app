@@ -1,7 +1,7 @@
 name: biblioteca_app
-description: Biblioteca Escolar - sistema de prestamos de libros (Fase 3)
+description: Biblioteca Escolar - prestamos de libros con SQLite, camara/galeria y GPS (Fase 4)
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.2.0+3
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -12,6 +12,12 @@ dependencies:
   flutter_localizations:     # calendario y diálogos en español (viene con el SDK)
     sdk: flutter
   cupertino_icons: ^1.0.8    # iconos de estilo iOS
+  sqflite: ^2.3.3            # base de datos SQLite (CRUD local, Android/iOS)
+  sqflite_common_ffi: ^2.3.3 # la misma API de SQLite en escritorio (Linux Mint)
+  path: ^1.9.0               # unir rutas de archivos
+  path_provider: ^2.1.4      # carpeta privada de la app (portadas)
+  image_picker: ^1.1.2       # servicio 1: cámara y galería
+  geolocator: ^13.0.1        # servicio 2: ubicación GPS y sus permisos
 
 dev_dependencies:
   flutter_test:

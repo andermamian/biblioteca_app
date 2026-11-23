@@ -3,6 +3,9 @@ import 'libro.dart';
 
 /// Un préstamo: qué libro, a qué estudiante y en qué fechas.
 class Prestamo {
+  /// Clave en la tabla `prestamos`; es null hasta que se guarda en SQLite.
+  int? id;
+
   final Libro libro;
   final Estudiante estudiante;
   final DateTime fechaPrestamo;
@@ -11,13 +14,22 @@ class Prestamo {
   /// Es null mientras el libro no se haya devuelto.
   DateTime? fechaDevolucion;
 
+  /// Coordenadas GPS del lugar donde se registró el préstamo (opcionales).
+  final double? latitud;
+  final double? longitud;
+
   Prestamo({
+    this.id,
     required this.libro,
     required this.estudiante,
     required this.fechaPrestamo,
     required this.fechaMaxima,
     this.fechaDevolucion,
+    this.latitud,
+    this.longitud,
   });
+
+  bool get tieneUbicacion => latitud != null && longitud != null;
 
   bool get activo => fechaDevolucion == null;
 
