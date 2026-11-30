@@ -19,6 +19,16 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// El lint "vital" de la compilacion release falla por un error de la propia herramienta
+// (NoSuchMethodError en el plugin image_picker_android). No afecta al APK, asi que se desactiva.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
