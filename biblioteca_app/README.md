@@ -139,3 +139,24 @@ emulador de Android.
 - Pruebas de la Fase 3 (validadores, estado, menú y formulario).
 
 `sqlite_escritorio_test.dart` ejercita SQLite real (CRUD, persistencia al reabrir, claves foráneas) con un archivo temporal; necesita `libsqlite3` y solo corre en escritorio. Las demás pruebas usan el repositorio en memoria.
+
+## Versión instalable (Fase 5)
+
+Versión **1.3.0+4**. La app se instala como **Biblioteca Escolar**.
+
+```bash
+bash tools/generar_apk.sh            # dependencias, análisis, pruebas y APK de release
+bash tools/generar_apk.sh firmar     # igual, pero firmando con una llave propia
+```
+
+El script deja el APK en `build/app/outputs/flutter-apk/app-release.apk` y una copia en
+`~/biblioteca_escolar_1.3.0.apk`. Para instalarlo en el emulador o en un teléfono con
+depuración USB: `adb install -r ~/biblioteca_escolar_1.3.0.apk`.
+
+### Firmar la versión de release
+
+Sin `android/key.properties` el APK se firma con la llave de depuración (sirve para probar).
+Con `bash tools/generar_apk.sh firmar` se crea `~/biblioteca-escolar-llave.jks` y
+`android/key.properties`; `build.gradle.kts` lo detecta y firma con esa llave. Ambos archivos
+están en `.gitignore` y no se suben al repositorio. Guarda la llave: sin ella no se puede
+actualizar la app con la misma firma (Flutter, s. f., *Build and release an Android app*).
