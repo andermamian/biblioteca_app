@@ -4,8 +4,11 @@
          Decir: "Declaré los permisos de ubicación y cámara; sin ellos Android no deja usar esos servicios,
          y puse el nombre visible Biblioteca Escolar."
     -->
+    <!-- Ubicación precisa (GPS): se usa al registrar un préstamo -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Ubicación aproximada: alternativa cuando no hay GPS preciso -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Cámara: se usa para tomar la portada de un libro -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <application
         android:label="Biblioteca Escolar"

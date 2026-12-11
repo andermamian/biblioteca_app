@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The INTERNET permission is required for development. Specifically,
-         the Flutter tool needs it to communicate with the running application
-         to allow setting breakpoints, to provide hot reload, etc.
+    <!-- El permiso INTERNET es necesario durante el desarrollo. En concreto,
+         la herramienta de Flutter lo usa para comunicarse con la aplicación en ejecución
+         y permitir puntos de interrupción, recarga en caliente (hot reload), etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
 </manifest>
