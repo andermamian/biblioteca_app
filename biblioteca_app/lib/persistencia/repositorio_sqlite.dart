@@ -15,6 +15,9 @@ class RepositorioSqlite implements Repositorio {
   // (por ejemplo una versión anterior) podría haber creado `biblioteca.db` con
   // otras tablas.
   static const _nombreArchivo = 'biblioteca_escolar.db';
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: version de la base, onUpgrade, agrega datos sin repetir ni pisar lo existente.
+  // Decir: "La base tiene version 2; al actualizar, onUpgrade agrega datos de ejemplo sin borrar lo del usuario."
   static const _version = 2;
 
   final Database _db;
@@ -74,6 +77,10 @@ class RepositorioSqlite implements Repositorio {
     return true;
   }
 
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: tres tablas, clave primaria, clave foranea, ON DELETE CASCADE en libros, RESTRICT en estudiantes, CHECK.
+  // Decir: "El codigo es clave primaria, no se repite. Si borro un libro se borran sus prestamos;
+  // un estudiante con prestamos no se puede borrar."
   /// Sentencias CREATE TABLE (públicas para poder revisarlas y probarlas).
   static const sentenciasCrear = [
     '''
@@ -134,6 +141,9 @@ class RepositorioSqlite implements Repositorio {
     }
   }
 
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: convierte el error de SQLite, ErrorPersistencia, mensaje entendible, codigo repetido.
+  // Decir: "Si SQLite falla, se convierte en un ErrorPersistencia con un mensaje que el usuario entiende."
   /// Ejecuta [accion] y convierte los errores de SQLite en [ErrorPersistencia]
   /// con un texto entendible.
   Future<T> _proteger<T>(Future<T> Function() accion, String queHacia) async {

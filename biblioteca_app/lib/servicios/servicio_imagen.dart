@@ -25,6 +25,10 @@ abstract class ServicioImagen {
   Future<void> borrar(String? rutaImagen);
 }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: image_picker, reduce tamano 1024 y calidad 80, copia a carpeta privada, permiso negado, abrir ajustes.
+// Decir: "La imagen del selector es temporal, por eso la copio a la carpeta privada de la app.
+// Si el usuario niega el permiso, el servicio lo traduce a un mensaje y ofrece abrir los ajustes."
 class ServicioImagenReal implements ServicioImagen {
   final ImagePicker _picker = ImagePicker();
 

@@ -25,6 +25,9 @@ class ErrorPersistencia implements Exception {
   String toString() => 'ErrorPersistencia: $mensaje';
 }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: patron repositorio, clase abstracta, CRUD, AppState solo conoce el contrato.
+// Decir: "AppState no sabe si debajo hay SQLite o una lista en memoria; solo conoce este contrato."
 /// Contrato de almacenamiento (CRUD de las tres entidades).
 ///
 /// [AppState] solo conoce esta clase abstracta. La implementación real usa

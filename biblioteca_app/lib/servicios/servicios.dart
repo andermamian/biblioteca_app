@@ -7,6 +7,9 @@ export 'servicio_ubicacion.dart';
 /// Qué ajustes del teléfono conviene abrir cuando falla un permiso.
 enum AccionAjustes { ninguna, ajustesUbicacion, ajustesAplicacion }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: ErrorServicio, mensaje y accion, abrir ajustes.
+// Decir: "Cada error lleva un mensaje para el usuario y, si aplica, la pantalla de ajustes que lo arregla."
 /// Error de un servicio del dispositivo (cámara, galería o GPS) con un
 /// mensaje para el usuario y, si aplica, la pantalla de ajustes que lo arregla.
 class ErrorServicio implements Exception {
@@ -18,6 +21,9 @@ class ErrorServicio implements Exception {
   String toString() => 'ErrorServicio: $mensaje';
 }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: agrupa los dos servicios, las pruebas los reemplazan por versiones falsas.
+// Decir: "Las pantallas piden los servicios por aqui; en las pruebas los cambio por falsos."
 /// Agrupa los servicios del dispositivo. Las pantallas los piden por aquí,
 /// y las pruebas los reemplazan por versiones falsas.
 class Servicios {

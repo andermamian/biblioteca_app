@@ -27,6 +27,10 @@ abstract class ServicioUbicacion {
   Future<void> abrirAjustes(AccionAjustes accion);
 }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: tres revisiones en orden (GPS encendido, permiso, pedirlo), bloqueado para siempre, abrir ajustes, limite de 15 segundos.
+// Decir: "Primero reviso si el GPS esta encendido, luego el permiso y, si falta, lo pido.
+// La posicion se pide con un maximo de 15 segundos para que la app no se quede esperando."
 class ServicioUbicacionReal implements ServicioUbicacion {
   @override
   Future<Ubicacion> obtener() async {

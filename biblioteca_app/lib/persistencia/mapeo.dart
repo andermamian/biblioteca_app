@@ -3,6 +3,9 @@ import '../models/libro.dart';
 import '../models/prestamo.dart';
 import 'repositorio.dart';
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: mapeo, objeto a fila, fila a objeto, fechas en texto ISO 8601, ejemplares disponibles se calculan.
+// Decir: "SQLite no tiene tipo fecha, por eso se guardan como texto; los ejemplares disponibles se calculan con los prestamos activos."
 /// Convierte objetos a filas (Map) y filas a objetos.
 ///
 /// Las fechas se guardan como texto ISO 8601, que SQLite no tiene tipo propio

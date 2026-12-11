@@ -13,6 +13,9 @@ void pantallaGrande(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: servicios falsos, permiso denegado, GPS apagado, mensajes y accion de ajustes.
+// Decir: "Pruebo los servicios con versiones falsas, sin necesitar un telefono real."
 void main() {
   test('Ubicacion.texto muestra 5 decimales', () {
     expect(const Ubicacion(4.609710, -74.081750).texto, '4.60971, -74.08175');

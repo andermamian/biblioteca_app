@@ -10,6 +10,10 @@ plugins {
 // Si existe android/key.properties (ver README, "Firmar la version de release"),
 // el APK de release se firma con esa llave; si no, se usa la llave de depuracion
 // para que `flutter build apk --release` funcione igual.
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: firma, llave, key.properties, si existe, llave de depuracion, compila en cualquier PC.
+// Decir: "Si existe key.properties el APK de release se firma con mi llave; si no, usa la de depuracion
+// y el proyecto compila en cualquier computador. La llave real no se sube a GitHub."
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -28,6 +32,9 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // EXPONER (Fase 5) ----------------------------------------
+        // Palabras clave: applicationId sin cambiar, se puede actualizar sin perder datos.
+        // Decir: "Deje el applicationId igual para que quien tenga una version anterior actualice sin desinstalar."
         applicationId = "com.example.biblioteca_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -53,6 +60,9 @@ android {
     }
 
     buildTypes {
+        // EXPONER (Fase 5) ----------------------------------------
+        // Palabras clave: buildTypes release, elige la firma segun exista o no key.properties, modo release.
+        // Decir: "El APK de release es mas liviano y rapido que el de depuracion y es el que se entrega al usuario."
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")

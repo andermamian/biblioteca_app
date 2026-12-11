@@ -201,6 +201,9 @@ class _FormularioPrestamoState extends State<_FormularioPrestamo> {
   bool _buscandoUbicacion = false;
   ErrorServicio? _errorUbicacion;
 
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: la pantalla captura ErrorServicio, muestra el mensaje y el boton Abrir ajustes, la app no se cierra.
+  // Decir: "Si el permiso se niega o el GPS esta apagado, aqui se atrapa el error y se muestra el mensaje."
   /// Pide el permiso (si hace falta) y lee la posición del GPS.
   Future<void> _obtenerUbicacion() async {
     final servicio = EstadoApp.leer(context).servicios.ubicacion;

@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- EXPONER (Fase 5)
+         Palabras clave: manifiesto, permisos, ubicacion fina y aproximada, camara, nombre visible.
+         Decir: "Declare los permisos de ubicacion y camara; sin ellos Android no deja usar esos servicios.
+         y puse el nombre visible Biblioteca Escolar."
+    -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>

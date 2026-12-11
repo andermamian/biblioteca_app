@@ -75,6 +75,9 @@ class AppState extends ChangeNotifier {
   /// Quita el mensaje de error (después de mostrarlo).
   void limpiarError() => errorPersistencia = null;
 
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: cola, escrituras en orden, si falla guarda el mensaje, notifyListeners, la app no se cierra.
+  // Decir: "Cada escritura entra a una cola y se ejecuta una tras otra; si una falla, guardo el mensaje y aviso a la pantalla."
   /// Pone una escritura en la cola. Si falla, no rompe la app: guarda el
   /// mensaje en [errorPersistencia] y avisa a las pantallas.
   void _guardar(Future<void> Function(Repositorio repo) escribir) {
@@ -143,6 +146,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // EXPONER (Fase 5) ----------------------------------------
+  // Palabras clave: regla de negocio, prestamo activo, motivo de rechazo.
+  // Decir: "Un libro con prestamos sin devolver no se puede eliminar; la pantalla muestra el motivo."
   /// Motivo por el que un libro no se puede eliminar, o null si se puede.
   String? motivoNoEliminarLibro(Libro libro) =>
       _prestamos.any((p) => p.activo && p.libro == libro)

@@ -4,6 +4,9 @@ import '../models/prestamo.dart';
 import 'mapeo.dart';
 import 'repositorio.dart';
 
+// EXPONER (Fase 5) ----------------------------------------
+// Palabras clave: se comporta como la base sin SQLite, bandera fallar, probar errores.
+// Decir: "Con este repositorio pruebo todo sin depender del telefono, y la bandera fallar simula errores."
 /// Repositorio en memoria para las pruebas: se comporta como la base de datos
 /// (códigos únicos, borrado en cascada de los préstamos de un libro, borrado
 /// restringido de estudiantes con préstamos) pero sin necesitar SQLite.

@@ -21,6 +21,10 @@ EOF
   echo "Llave creada. android/key.properties esta en .gitignore y no se sube a GitHub."
 fi
 
+# EXPONER (Fase 5) ----------------------------------------
+# Palabras clave: cuatro pasos en orden, si una prueba falla no genera el APK, release, un solo comando.
+# Decir: "Instala dependencias, analiza el codigo, ejecuta las 37 pruebas y compila el APK de release;
+# si una prueba falla, no se genera el APK."
 echo "== 1/4 Dependencias =="
 flutter pub get
 echo "== 2/4 Analisis estatico =="
