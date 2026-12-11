@@ -3,16 +3,16 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // El plugin de Gradle de Flutter debe aplicarse después de los plugins de Android y Kotlin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Si existe android/key.properties (ver README, "Firmar la version de release"),
-// el APK de release se firma con esa llave; si no, se usa la llave de depuracion
+// Si existe android/key.properties (ver README, "Firmar la versión de release"),
+// el APK de release se firma con esa llave; si no, se usa la llave de depuración
 // para que `flutter build apk --release` funcione igual.
 // EXPONER (Fase 5) ----------------------------------------
-// Palabras clave: firma, llave, key.properties, si existe, llave de depuracion, compila en cualquier PC.
-// Decir: "Si existe key.properties el APK de release se firma con mi llave; si no, usa la de depuracion
+// Palabras clave: firma, llave, key.properties, si existe, llave de depuración, compila en cualquier PC.
+// Decir: "Si existe key.properties el APK de release se firma con mi llave; si no, usa la de depuración
 // y el proyecto compila en cualquier computador. La llave real no se sube a GitHub."
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -31,19 +31,19 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Identificador único de la aplicación (https://developer.android.com/studio/build/application-id.html). Se deja igual para poder actualizar versiones anteriores.
         // EXPONER (Fase 5) ----------------------------------------
         // Palabras clave: applicationId sin cambiar, se puede actualizar sin perder datos.
-        // Decir: "Deje el applicationId igual para que quien tenga una version anterior actualice sin desinstalar."
+        // Decir: "Dejé el applicationId igual para que quien tenga una versión anterior actualice sin desinstalar."
         applicationId = "com.example.biblioteca_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Estos valores se pueden ajustar según las necesidades de la aplicación.
+        // Más información: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        // Usa el código de versión de pubspec.yaml. Con APK divididos, Flutter suma
+        // automáticamente 1000 * ABI_VERSION. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+        // Se puede forzar el valor de versionCode con la opción `-P force-version-code-ignoring-abi=true`
+        // al compilar.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -61,8 +61,8 @@ android {
 
     buildTypes {
         // EXPONER (Fase 5) ----------------------------------------
-        // Palabras clave: buildTypes release, elige la firma segun exista o no key.properties, modo release.
-        // Decir: "El APK de release es mas liviano y rapido que el de depuracion y es el que se entrega al usuario."
+        // Palabras clave: buildTypes release, elige la firma según exista o no key.properties, modo release.
+        // Decir: "El APK de release es más liviano y rápido que el de depuración y es el que se entrega al usuario."
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")

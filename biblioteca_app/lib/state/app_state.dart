@@ -147,8 +147,8 @@ class AppState extends ChangeNotifier {
   }
 
   // EXPONER (Fase 5) ----------------------------------------
-  // Palabras clave: regla de negocio, prestamo activo, motivo de rechazo.
-  // Decir: "Un libro con prestamos sin devolver no se puede eliminar; la pantalla muestra el motivo."
+  // Palabras clave: regla de negocio, préstamo activo, motivo de rechazo.
+  // Decir: "Un libro con préstamos sin devolver no se puede eliminar; la pantalla muestra el motivo."
   /// Motivo por el que un libro no se puede eliminar, o null si se puede.
   String? motivoNoEliminarLibro(Libro libro) =>
       _prestamos.any((p) => p.activo && p.libro == libro)

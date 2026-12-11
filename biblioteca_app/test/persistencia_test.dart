@@ -26,7 +26,7 @@ Libro libroNuevo({String codigo = 'LIB-100', String? portada}) => Libro(
 
 // EXPONER (Fase 5) ----------------------------------------
 // Palabras clave: pruebas de persistencia, CRUD completo, sobrevive a reabrir la app, errores sin romper la cola.
-// Decir: "Estas pruebas verifican que lo guardado sigue ahi al reabrir y que un error no tumba la app."
+// Decir: "Estas pruebas verifican que lo guardado sigue ahí al reabrir y que un error no tumba la app."
 void main() {
   group('CRUD completo de libros con persistencia', () {
     test('Create: el libro nuevo queda guardado y sobrevive a reabrir la app',

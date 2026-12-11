@@ -23,7 +23,7 @@ fi
 
 # EXPONER (Fase 5) ----------------------------------------
 # Palabras clave: cuatro pasos en orden, si una prueba falla no genera el APK, release, un solo comando.
-# Decir: "Instala dependencias, analiza el codigo, ejecuta las 37 pruebas y compila el APK de release;
+# Decir: "Instala dependencias, analiza el código, ejecuta las 37 pruebas y compila el APK de release;
 # si una prueba falla, no se genera el APK."
 echo "== 1/4 Dependencias =="
 flutter pub get

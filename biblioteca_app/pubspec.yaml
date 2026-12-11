@@ -2,8 +2,8 @@ name: biblioteca_app
 description: Biblioteca Escolar - prestamos de libros con SQLite, camara/galeria y GPS (version final, Fase 5)
 publish_to: 'none'
 # EXPONER (Fase 5) ----------------------------------------
-# Palabras clave: version visible 1.3.0, codigo de compilacion +4, Android sabe que es mas nueva.
-# Decir: "Subi la version a 1.3.0; el +4 es el codigo interno que Android usa para saber que es mas nueva."
+# Palabras clave: versión visible 1.3.0, código de compilación +4, Android sabe que es más nueva.
+# Decir: "Subí la versión a 1.3.0; el +4 es el código interno que Android usa para saber que es más nueva."
 version: 1.3.0+4
 
 environment:

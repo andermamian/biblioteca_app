@@ -49,8 +49,8 @@ app.*.map.json
 
 # Llaves de firma (nunca se suben)
 # EXPONER (Fase 5) ----------------------------------------
-# Palabras clave: llave privada, repositorio publico, .gitignore.
-# Decir: "La llave privada no debe subirse a un repositorio publico; por eso key.properties y los .jks estan aqui."
+# Palabras clave: llave privada, repositorio público, .gitignore.
+# Decir: "La llave privada no debe subirse a un repositorio público; por eso key.properties y los .jks están aquí."
 android/key.properties
 *.jks
 *.keystore

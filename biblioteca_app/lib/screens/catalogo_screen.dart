@@ -352,8 +352,8 @@ class _FormularioLibroState extends State<_FormularioLibro> {
   }
 
   // EXPONER (Fase 5) ----------------------------------------
-  // Palabras clave: camara o galeria, vista previa, descarta la imagen no guardada, captura ErrorServicio.
-  // Decir: "Elijo la portada con la camara o la galeria; si falla el permiso, aparece el mensaje con el boton de ajustes."
+  // Palabras clave: cámara o galería, vista previa, descarta la imagen no guardada, captura ErrorServicio.
+  // Decir: "Elijo la portada con la cámara o la galería; si falla el permiso, aparece el mensaje con el botón de ajustes."
   /// Abre la cámara o la galería y guarda la ruta de la imagen elegida.
   Future<void> _elegirImagen({required bool camara}) async {
     final servicio = EstadoApp.leer(context).servicios.imagen;

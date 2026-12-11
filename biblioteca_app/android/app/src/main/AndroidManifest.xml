@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- EXPONER (Fase 5)
-         Palabras clave: manifiesto, permisos, ubicacion fina y aproximada, camara, nombre visible.
-         Decir: "Declare los permisos de ubicacion y camara; sin ellos Android no deja usar esos servicios.
+         Palabras clave: manifiesto, permisos, ubicación fina y aproximada, cámara, nombre visible.
+         Decir: "Declaré los permisos de ubicación y cámara; sin ellos Android no deja usar esos servicios,
          y puse el nombre visible Biblioteca Escolar."
     -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -20,10 +20,9 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
-            <!-- Specifies an Android theme to apply to this Activity as soon as
-                 the Android process has started. This theme is visible to the user
-                 while the Flutter UI initializes. After that, this theme continues
-                 to determine the Window background behind the Flutter UI. -->
+            <!-- Tema de Android que se aplica a esta actividad apenas inicia el
+                 proceso. El usuario lo ve mientras se inicializa la interfaz de
+                 Flutter; después sigue definiendo el fondo de la ventana detrás de ella. -->
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
@@ -33,17 +32,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Don't delete the meta-data below.
-             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- No borrar el meta-data de abajo.
+             La herramienta de Flutter lo usa para generar GeneratedPluginRegistrant.java -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
-    <!-- Required to query activities that can process text, see:
-         https://developer.android.com/training/package-visibility and
+    <!-- Necesario para consultar las actividades que pueden procesar texto, ver:
+         https://developer.android.com/training/package-visibility y
          https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
 
-         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+         En particular lo usa el motor de Flutter en io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
